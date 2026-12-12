@@ -13,6 +13,10 @@
 ; Close every logical file first, then send the DOS initialize ("I")
 ; so the drive drops a channel this table no longer names.
 ; $FFC3 returns with X = 0, so the 16-close cap is drain_left.
+;
+; Started from the cartridge, W64 sits at $02B4 and the stub at $02A7 turns
+; the cartridge back on and resets into its menu (src/cart/boot.S). A PRG run
+; from disk after a power-on has zeros there, since RAMTAS clears page 2.
 
 .section .noinit,"aw",@nobits
 basic_zp:
@@ -120,8 +124,20 @@ exit_zp:
   bne exit_zp
   lda #$37
   sta $01
+  ldx #2
+exit_sig:
+  lda $02b4,x
+  cmp cart_sig,x
+  bne exit_basic
+  dex
+  bpl exit_sig
+  jmp $02a7
+exit_basic:
   cli
   jmp ($a002)
+
+cart_sig:
+  .ascii "W64"
 
 exit_release:
   jsr $ffab

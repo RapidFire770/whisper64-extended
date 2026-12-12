@@ -37,6 +37,7 @@
 #define KEY_STOP 3
 #define KEY_CTRL_B 2
 #define KEY_CTRL_N 14
+#define KEY_CTRL_X 24
 
 // Colors
 #define COL_WHITE 1

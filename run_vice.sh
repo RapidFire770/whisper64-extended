@@ -1,6 +1,7 @@
 #!/bin/bash
 # Launch Whisper64 in VICE with REU and disk image
 # Usage: ./run_vice.sh [prg_file] [reu_size_kb]
+#        ./run_vice.sh build/whisper64.crt   (cartridge with the startup menu)
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PRG="${1:-build/whisper64.prg}"
@@ -29,9 +30,15 @@ if [ ! -f "$DISK_IMAGE" ]; then
 fi
 
 echo "Launching VICE with ${REU_SIZE}KB REU + disk image..."
-echo "  PRG:  $PRG"
+echo "  FILE: $PRG"
 echo "  REU:  $REU_IMAGE (${REU_SIZE}KB)"
 echo "  DISK: $DISK_IMAGE (drive 8)"
+
+if [[ "$PRG" == *.crt ]]; then
+    START=(-cartcrt "$SCRIPT_DIR/$PRG")
+else
+    START=(-autostartprgmode 1 "$SCRIPT_DIR/$PRG")
+fi
 
 # VICE: -flag enables, +flag disables for boolean options
 x64sc \
@@ -40,5 +47,4 @@ x64sc \
     -reuimage "$SCRIPT_DIR/$REU_IMAGE" \
     -reuimagerw \
     -8 "$SCRIPT_DIR/$DISK_IMAGE" \
-    -autostartprgmode 1 \
-    "$SCRIPT_DIR/$PRG"
+    "${START[@]}"
