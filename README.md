@@ -38,7 +38,7 @@ cmake -DCMAKE_PREFIX_PATH=~/llvm-mos ..
 make
 ```
 
-Output: `build/whisper64.prg`, `build/w64conv.prg`, `build/w64renum.prg`, and `build/w64label.prg`
+Output: `build/whisper64.prg`, `build/w64conv.prg`, `build/w64renum.prg`, and `build/w64label.prg`, plus the cartridge `build/whisper64.crt`. The cartridge step needs `python3`.
 
 A 512KB REU image (`whisper64.reu`) and a blank D64 disk image (`whisper64.d64`) are created automatically during the build.
 
@@ -62,6 +62,28 @@ RUN
 ```
 
 For REU support, ensure the REU is connected before starting.
+
+### Cartridge
+
+`build/whisper64.crt` holds the editor and the three tools on one 512KB GMod2 cartridge. It starts with a menu:
+
+```
+1  WHISPER64 EDITOR
+2  W64CONV   SEQ/PRG CONVERTER
+3  W64RENUM  RENUMBER BASIC
+4  W64LABEL  LABELS TO NUMBERS
+5  EXIT TO BASIC
+```
+
+Pick one with 1-5, or the cursor keys and Return. The program is copied into memory and runs exactly as the PRG does, with the cartridge switched off. Leaving it brings the menu back: RUN/STOP on a tool's menu, N at a tool's `ANOTHER?`, or CTRL+X then Y in the editor. Exit to BASIC switches the cartridge off and starts BASIC with the full 38911 bytes. `SYS 679` from BASIC, or the reset button, goes back to the menu.
+
+GMod2 only uses `$DE00`, so the REU at `$DF00` keeps working. On the C64 Ultimate, put `whisper64.crt` on the USB stick or SD card, select it in the file browser, and run it as a cartridge. In VICE:
+
+```bash
+./run_vice.sh build/whisper64.crt
+```
+
+The PRG files work the same as before. Started from disk after a power-on, the tools and the editor leave to `READY.` After Exit to BASIC from the cartridge, a PRG loaded from disk goes back to the cartridge menu when it ends, since the cartridge is still plugged in.
 
 ### W64CONV, W64RENUM, and W64LABEL
 
@@ -117,6 +139,7 @@ Each one clears the screen, leaves the title and the REU line, and then asks for
 | **CTRL+N**       | Next page                                                                   |
 | **CTRL+V**       | Paste text                                                                  |
 | **CTRL+W**       | New file (clear buffer)                                                     |
+| **CTRL+X**       | Exit to BASIC, or to the cartridge menu. Asks Y/N first; unsaved text is lost |
 | **CTRL+Y**       | Redo                                                                        |
 | **CTRL+Z**       | Undo                                                                        |
 | **HOME**         | Go to start of file                                                         |

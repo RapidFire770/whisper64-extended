@@ -25,6 +25,7 @@ static void help_page(int page) {
         cputs_at(2, 18, "CTRL+W - NEW FILE", COL_WHITE);
         cputs_at(2, 19, "HOME   - GO TO TOP", COL_WHITE);
         cputs_at(2, 20, "ARROWS - MOVE CURSOR", COL_WHITE);
+        cputs_at(2, 21, "CTRL+X - EXIT", COL_WHITE);
 
         cputs_at(0, 23, "> NEXT PAGE", COL_CYAN);
         return;

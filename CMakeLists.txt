@@ -31,6 +31,7 @@ set(SOURCES
     src/editfmt.c
     src/page_shift.c
     src/move_down.S
+    src/conv/basic_zp.S
 )
 
 # Add the executable with all source files
@@ -97,6 +98,32 @@ add_w64_tool(w64label.prg
     src/conv/token.c
     src/conv/reu_dma.c
     src/conv/basic_zp.S)
+
+# GMod2 cartridge. Bank 0 is src/cart/boot.S. mkcrt.py packs the menu and the
+# four PRGs behind it, in the order the menu and the loader expect.
+add_executable(w64boot.bin src/cart/boot.S)
+set_source_files_properties(src/cart/boot.S PROPERTIES LANGUAGE C)
+target_link_options(w64boot.bin PRIVATE -nostartfiles -nostdlib
+    -T${CMAKE_SOURCE_DIR}/src/cart/boot.ld -Wl,-Map=w64boot.map)
+set_target_properties(w64boot.bin PROPERTIES
+    LINK_DEPENDS ${CMAKE_SOURCE_DIR}/src/cart/boot.ld)
+
+add_executable(w64menu.prg src/cart/menu.c)
+target_compile_options(w64menu.prg PRIVATE -Oz -ffunction-sections)
+target_link_options(w64menu.prg PRIVATE -Wl,--gc-sections -Wl,-s -Wl,-Map=w64menu.map)
+
+set(W64_CRT ${CMAKE_BINARY_DIR}/whisper64.crt)
+add_custom_command(
+    OUTPUT ${W64_CRT}
+    COMMAND python3 ${CMAKE_SOURCE_DIR}/tools/mkcrt.py ${W64_CRT}
+        $<TARGET_FILE:w64boot.bin> $<TARGET_FILE:w64menu.prg>
+        $<TARGET_FILE:whisper64.prg> $<TARGET_FILE:w64conv.prg>
+        $<TARGET_FILE:w64renum.prg> $<TARGET_FILE:w64label.prg>
+    DEPENDS w64boot.bin w64menu.prg whisper64.prg w64conv.prg w64renum.prg
+        w64label.prg ${CMAKE_SOURCE_DIR}/tools/mkcrt.py
+    COMMENT "Packing whisper64.crt"
+)
+add_custom_target(whisper64_crt ALL DEPENDS ${W64_CRT})
 
 # Create blank REU image file (512KB) if it doesn't exist
 set(REU_IMAGE "${CMAKE_SOURCE_DIR}/whisper64.reu")

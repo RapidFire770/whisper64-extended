@@ -2,7 +2,7 @@
  * Whisper64 for Commodore 64
  * 
  * KEYS: F1=LOAD F2=SAVE F3=DRIVE F5=FIND F6=REPLACE F7=NEXT F8=HELP
- *       CTRL+K=MARK CTRL+C=COPY CTRL+V=PASTE
+ *       CTRL+K=MARK CTRL+C=COPY CTRL+V=PASTE CTRL+X=EXIT
  * 
  * Compile with LLVM-MOS: cmake --build build
  */
@@ -130,6 +130,17 @@ int main(void) {
             }
         } else if (c == 23) {  // Control+W new file
             new_file();
+        } else if (c == KEY_CTRL_X) {
+            show_message("EXIT WHISPER64? (Y/N)", COL_YELLOW);
+            c = cgetc();
+            if (c == 'Y' || c == 'y') {
+                /* CINT in the exit does not reset the VIC bank in $DD00. */
+                if (screen_mode == MODE_80COL)
+                    screen80_disable();
+                tool_exit_ready((unsigned char)current_drive);
+            }
+            show_message("CANCELLED", COL_RED);
+            update_cursor();
         }
         // Navigation and editing
         else if (c == KEY_RETURN) {

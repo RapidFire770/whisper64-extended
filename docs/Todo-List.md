@@ -42,12 +42,11 @@ Mouse and joystick support was removed so display wrap fits under the C64 RAM li
 
 - [x] When asking for which drives to read and write to the screen should have cleared before printing the question instead of printing overtop the previous information/menu items that were on screen.
 
-<!-- # Both Whisper64 Editor and Utility programs  -->
-<!-- Scrapped cartridge feature for the moment. Editor code has grown to big to fit the extra needed exit code.
+# Both Whisper64 Editor and Utility programs
 
-- [ ] Look into converting from standard .prg program files to a .crt cartridge file will all programs on it.
-  - [ ] All programs on one cartridge file with a selection menu of which one the user wants to load into.
-  - [ ] If this can be done all programs should be able to return to the main program selection menu. The menu should have the option to exit back to the BASIC prompt so the user can run the programs they have written and converted. -->
+- [x] Look into converting from standard .prg program files to a .crt cartridge file will all programs on it. `build/whisper64.crt` is a 512KB GMod2 cartridge. The PRG files still build and run from disk.
+  - [x] All programs on one cartridge file with a selection menu of which one the user wants to load into.
+  - [x] If this can be done all programs should be able to return to the main program selection menu. The menu should have the option to exit back to the BASIC prompt so the user can run the programs they have written and converted. CTRL+X exits the editor. `SYS 679` returns to the menu from BASIC. Checked in VICE, not yet on the C64 Ultimate.
 
 ---
 
