@@ -224,45 +224,27 @@ int reu_page_lines(int page_num) {
     return (int)header.num_lines_stored;
 }
 
+/* A 1700, 1764, or 1750 ignores the bank bits it does not have, so bank 8
+   of a 512KB REU is bank 0 again. Tag banks 254 down to 0 with their own
+   number. The first bank that reads back another number has wrapped. */
 uint32_t reu_get_size(void) {
-    // Must be volatile - REU DMA reads/writes these behind the compiler's back
-    static volatile uint8_t test_byte;
-    static volatile uint8_t read_byte;
-    uint32_t size = 0;
+    static volatile uint8_t tag;
     uint8_t bank;
 
     if (!reu_available) return 0;
 
+    bank = 255;
+    do {
+        bank--;
+        tag = bank;
+        reu_write((REUPtr)bank << 16, (void *)&tag, 1);
+    } while (bank != 0);
+
     for (bank = 0; bank < 255; bank++) {
-        test_byte = 0xA5;
-
-        // Stash test_byte to REU bank N, address 0
-        REU_SET_C64_ADDR((uint16_t)&test_byte);
-        REU_SET_REU_ADDR(0);
-        REU_REGS.reu_bank = bank;
-        REU_SET_LENGTH(1);
-        REU_REGS.control = 0;
-        REU_REGS.command = REU_CMD_STASH;
-
-        // Change test byte so we know a fetch actually happened
-        test_byte = 0x5A;
-        read_byte = 0x00;
-
-        // Fetch from REU bank N, address 0 into read_byte
-        REU_SET_C64_ADDR((uint16_t)&read_byte);
-        REU_SET_REU_ADDR(0);
-        REU_REGS.reu_bank = bank;
-        REU_SET_LENGTH(1);
-        REU_REGS.control = 0;
-        REU_REGS.command = REU_CMD_FETCH;
-
-        // If we didn't read back what we wrote, this bank doesn't exist
-        if (read_byte != 0xA5) {
+        tag = (uint8_t)~bank;
+        reu_read((REUPtr)bank << 16, (void *)&tag, 1);
+        if (tag != bank)
             break;
-        }
-
-        size = ((uint32_t)(bank + 1)) << 16;
     }
-
-    return size;
+    return (uint32_t)bank << 16;
 }

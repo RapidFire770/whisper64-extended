@@ -69,42 +69,27 @@ void w64_store_put(unsigned long addr, const void *src, unsigned int n) {
         dma(REU_STASH, addr, (void *)src, n);
 }
 
+/* A 1700, 1764, or 1750 ignores the bank bits it does not have, so bank 8
+   of a 512KB REU is bank 0 again. Tag banks 254 down to 0 with their own
+   number. The first bank that reads back another number has wrapped. */
 static unsigned long measure(void) {
-    static volatile unsigned char test_byte;
-    static volatile unsigned char read_byte;
-    unsigned long size = 0;
-    unsigned int bank;
+    static volatile unsigned char tag;
+    unsigned char bank;
+
+    bank = 255;
+    do {
+        bank--;
+        tag = bank;
+        dma(REU_STASH, (unsigned long)bank << 16, (void *)&tag, 1);
+    } while (bank != 0);
 
     for (bank = 0; bank < 255; bank++) {
-        test_byte = 0xA5;
-        REU_C64_LO = (unsigned char)((unsigned int)&test_byte & 0xFF);
-        REU_C64_HI = (unsigned char)(((unsigned int)&test_byte >> 8) & 0xFF);
-        REU_ADDR_LO = 0;
-        REU_ADDR_HI = 0;
-        REU_BANK = (unsigned char)bank;
-        REU_LEN_LO = 1;
-        REU_LEN_HI = 0;
-        REU_CONTROL = 0;
-        DMA_BARRIER();
-        REU_COMMAND = REU_STASH;
-        DMA_BARRIER();
-        test_byte = 0x5A;
-        read_byte = 0;
-        REU_C64_LO = (unsigned char)((unsigned int)&read_byte & 0xFF);
-        REU_C64_HI = (unsigned char)(((unsigned int)&read_byte >> 8) & 0xFF);
-        REU_ADDR_LO = 0;
-        REU_ADDR_HI = 0;
-        REU_BANK = (unsigned char)bank;
-        REU_LEN_LO = 1;
-        REU_LEN_HI = 0;
-        REU_CONTROL = 0;
-        REU_COMMAND = REU_FETCH;
-        DMA_BARRIER();
-        if (read_byte != 0xA5)
+        tag = (unsigned char)~bank;
+        dma(REU_FETCH, (unsigned long)bank << 16, (void *)&tag, 1);
+        if (tag != bank)
             break;
-        size = ((unsigned long)(bank + 1)) << 16;
     }
-    return size;
+    return (unsigned long)bank << 16;
 }
 
 void w64_reu_probe(void) {

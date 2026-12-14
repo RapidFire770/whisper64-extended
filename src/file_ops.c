@@ -241,6 +241,8 @@ static void iec_release(void) {
     }
 }
 
+/* $D031 is the C64U turbo register. On a C64 without one it is an unused
+   VIC-II register: it reads $FF and ignores writes. */
 static unsigned char turbo_byte;
 
 static void file_clock_slow(void) {
