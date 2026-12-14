@@ -140,6 +140,10 @@ int conv_tokenize(const char *line, unsigned int *line_no,
         if (keywords[k] == NULL)
             out[n++] = *s++;
     }
+    /* LINKPRG skips the first text byte when it looks for the line's 0,
+       so an empty line takes the next line's header as its text. */
+    if (n == 0)
+        out[n++] = ':';
 
     *line_no = num;
     return n;

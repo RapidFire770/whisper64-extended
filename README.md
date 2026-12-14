@@ -100,11 +100,11 @@ LOAD "W64LABEL",8,1
 RUN
 ```
 
-`W64CONV` menu `1` reads a numbered SEQ and writes a PRG. It asks `STRIP REM? Y/N`. `Y` removes a real `REM` and the rest of that line. A `REM` inside quotes stays, and so does `REMEMBER`. A line that is only a REM keeps its line number. It then asks `RENUMBER? Y/N`. No keeps the numbers in the SEQ. Yes asks `STEP:`, and Return on an empty step uses 10. A number from 1 to 63999 renumbers and rewrites `GOTO`, `GOSUB`, `THEN`, `ELSE`, `GO TO`, and `GO SUB`. Menu `2` reads a PRG and writes a SEQ. A long line is cut back to the last whole statement, and the status line counts those cuts as `TRUNC`. Bytes after the BASIC program are not copied (`ML 1`).
+`W64CONV` menu `1` reads a numbered SEQ and writes a PRG. It asks `STRIP REM? Y/N`. `Y` removes a real `REM` and the rest of that line. A `REM` inside quotes stays, and so does `REMEMBER`. A line that is only a REM keeps its line number. A line with a number and nothing after it is written as `:`, because after LOAD the C64 misreads the line that follows an empty one. It then asks `RENUMBER? Y/N`. No keeps the numbers in the SEQ. Yes asks `STEP:`, and Return on an empty step uses 10. A number from 1 to 63999 renumbers and rewrites `GOTO`, `GOSUB`, `THEN`, `ELSE`, `GO TO`, and `GO SUB`. Menu `2` reads a PRG and writes a SEQ. A long line is cut back to the last whole statement, and the status line counts those cuts as `TRUNC`. Bytes after the BASIC program are not copied (`ML 1`).
 
 `W64RENUM` menu `1` renumbers a SEQ and writes a SEQ. Menu `2` renumbers a PRG and writes a PRG. Menu `2` copies the bytes that follow the BASIC program. Both ask `STEP:`. An empty step is 10.
 
-`W64LABEL` reads a labeled SEQ and writes a PRG. It asks `STRIP REM? Y/N` with the same rules. `start: REM menu` keeps the label. It asks `STEP:`. An empty step is 10.
+`W64LABEL` reads a labeled SEQ and writes a PRG. It asks `STRIP REM? Y/N` with the same rules. `start: REM menu` keeps the label. A label that has a blank line after it gets a line of its own that holds `:`. It asks `STEP:`. An empty step is 10.
 
 A long job paints the stage and the line on one row. A SEQ read paints `READING LINE: n`, or `STRIPPING LINE: n` when REM is stripped. A PRG read paints `PRG LINE: n` with the BASIC line number. The next walks paint `PASS 1 LINE: n`, `PASS 2 LINE: n`, then `RENUMBERING LINE: n` or `NUMBERING LABELED LINES: n`, and a PRG write paints `TOKENIZING LINE: n`. `n` starts over when the next walk starts, except `PRG LINE:`. Keeping the SEQ numbers paints only `TOKENIZING LINE: n`. All three tools treat an LF as a line break. A CR followed by an LF is an empty line, the same split the editor uses.
 
