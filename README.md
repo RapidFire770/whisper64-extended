@@ -71,7 +71,7 @@ For REU support, ensure the REU is connected before starting.
 1  WHISPER64 EDITOR
 2  W64CONV   SEQ/PRG CONVERTER
 3  W64RENUM  RENUMBER BASIC
-4  W64LABEL  LABELS TO NUMBERS
+4  W64LABEL  LABELED CODE TO PRG
 5  EXIT TO BASIC
 ```
 
@@ -157,16 +157,25 @@ Limitations:
 - Each pair of adjacent characters shares one foreground color
 - Slower screen updates than 40-column mode (typing updates only the current line for speed)
 
+## C64 Ultimate Turbo Mode
+
+On a C64 Ultimate the editor can run with the CPU in turbo mode, so typing and scrolling are faster. It helps most in 80-column mode, where every keystroke redraws bitmap cells and scrolling is slow at 1 MHz. 4 MHz is the speed it has been tested at.
+
+- **Manual**: set Turbo Control to Manual and pick a CPU Speed in the Ultimate menu. The editor runs at that speed. The Ultimate drops to 1 MHz on its own for disk access.
+- **U64 Turbo Registers**: if the speed in `$D031` is 1 MHz when the editor starts, it sets 4 MHz. Load and save switch to 1 MHz while the file is open and put the saved speed back after the file is closed.
+
+On an original C64 nothing changes. `$D031` is an unused VIC-II register on a stock C64. It reads `$FF` and ignores writes, so the editor runs at the normal 1 MHz and the same PRG and cartridge work on both machines. `W64CONV`, `W64RENUM`, and `W64LABEL` never change the speed. They run at whatever speed is set.
+
 ## REU Support
 
 The editor auto-detects REU at startup and shows the available size and maximum page count. With REU, page swapping is instant (DMA transfer) instead of using slow disk temp files.
 
 Page capacity depends on REU size:
 
-- 256KB: ~66 pages
-- 512KB: ~136 pages
+- 256KB: 68 pages
+- 512KB: 136 pages
 
-All pages are saved to and loaded from REU when switching pages. File save (F2) writes all pages to disk. File load (F1) reads the file and distributes content across pages as needed. On a multi-page load or save the drive finishes the open byte before a page moves through the REU. The same save matches with turbo off. In C64U Turbo Registers mode, startup writes speed index 3 when that index is 0, so typing stays at 4 MHz. Load and save clear the index for the open file and write the saved byte back after close. CPU Speed 1 in Manual still round-trips; no software write makes Manual honor $D031. With turbo left off, the file still matches. `W64CONV`, `W64RENUM`, and `W64LABEL` measure this same REU and use it as a byte store.
+All pages are saved to and loaded from REU when switching pages. File save (F2) writes all pages to disk. File load (F1) reads the file and distributes content across pages as needed. On a multi-page load or save the drive finishes the open byte before a page moves through the REU. `W64CONV`, `W64RENUM`, and `W64LABEL` measure this same REU and use it as a byte store.
 
 ## BASIC Mode
 

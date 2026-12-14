@@ -19,7 +19,7 @@ static const char *const choice[CHOICES] = {
     "1  WHISPER64 EDITOR",
     "2  W64CONV   SEQ/PRG CONVERTER",
     "3  W64RENUM  RENUMBER BASIC",
-    "4  W64LABEL  LABELS TO NUMBERS",
+    "4  W64LABEL  LABELED CODE TO PRG",
     "5  EXIT TO BASIC",
 };
 
