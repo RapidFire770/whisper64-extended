@@ -226,6 +226,9 @@ static void check_label_slot(void) {
 static void check_tokenize(void) {
     const unsigned char want[] = {0x01, 0x08, 0x07, 0x08, 0x0A, 0x00,
                                   0x80, 0x00, 0x00, 0x00};
+    const unsigned char colon[] = {0x01, 0x08, 0x07, 0x08, 0x01, 0x00,
+                                   0x3A, 0x00, 0x0D, 0x08, 0x02, 0x00,
+                                   0x80, 0x00, 0x00, 0x00};
     unsigned long out_at = 0, out_len = 0;
     int wrote = -1, err = 99, row = 77, rc;
 
@@ -235,6 +238,14 @@ static void check_tokenize(void) {
     if (rc != 0 || err != 0 || wrote != 1 || out_at != 7 || out_len != 10 ||
         memcmp(mem + 7, want, 10) != 0)
         fail("tokenize end");
+
+    /* LINKPRG skips the first text byte, so a line needs a body. */
+    memset(mem, 0, sizeof mem);
+    memcpy(mem, "1\r2 END\r", 8);
+    rc = tokenize_store(0, 8, 4096, &out_at, &out_len, &wrote, &err, &row);
+    if (rc != 0 || err != 0 || wrote != 2 || out_at != 8 || out_len != 16 ||
+        memcmp(mem + 8, colon, 16) != 0)
+        fail("tokenize bare line");
 
     memset(mem, 0, sizeof mem);
     memcpy(mem, "PRINT \"HI\"\r", 12);

@@ -92,6 +92,8 @@ def tokenize_stmt(line):
         if not matched:
             out.append(ord(ch))
             p += 1
+    if not out:
+        out.append(ord(":"))
     return len(out), num, bytes(out)
 
 
@@ -287,7 +289,7 @@ def main():
     assert editor_line(10, stmt)[0] == "10 PRINT"
 
     code, num, stmt = tokenize_stmt("10")
-    assert code == 0 and num == 10 and stmt == b""
+    assert code == 1 and num == 10 and stmt == b":"
 
     assert detokenize_prg(HAND_PRINT) == ["10 PRINT"]
     assert detokenize_prg(HAND_PLUS) == ["10 PRINT 1+1"]

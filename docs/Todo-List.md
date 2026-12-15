@@ -41,6 +41,7 @@ Mouse and joystick support was removed so display wrap fits under the C64 RAM li
 ## Bugs on real C64U hardware with 16MB REU enabled and .d64 disk inserted called W64
 
 - [x] When asking for which drives to read and write to the screen should have cleared before printing the question instead of printing overtop the previous information/menu items that were on screen.
+- [x] W64LABEL turned DICEROLL-SRC-T into a PRG that lists line 2 as 45604. With STRIP REM on, `SETUP:` followed by a REM-only line and a blank line got a numbered line with nothing in it. LOAD relinks the program and the ROM skips each line's first text byte when it looks for the line's end, so the empty line swallowed the next line's link and number. A line with no statement is now stored as `:`, in W64LABEL and in W64CONV.
 
 # Both Whisper64 Editor and Utility programs
 
